@@ -13,10 +13,74 @@ function App() {
   const [page, setPage] = useState("dashboard");
   const [selectedCase, setSelectedCase] = useState(null);
 
+  // Day 02 - Part 01 States
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+
   const handleLogin = (e) => {
     e.preventDefault();
-    setLoggedIn(true);
-    setPage("dashboard");
+    setLoginError("");
+
+    if (!loginEmail.trim()) {
+      setLoginError("Email is required.");
+      return;
+    }
+
+    if (!loginEmail.includes("@")) {
+      setLoginError("Please enter a valid email.");
+      return;
+    }
+
+    if (!loginPassword) {
+      setLoginError("Password is required.");
+      return;
+    }
+
+    if (loginPassword.length < 6) {
+      setLoginError("Password must be at least 6 characters.");
+      return;
+    }
+
+    setLoginLoading(true);
+
+    setTimeout(() => {
+      setLoginLoading(false);
+      setLoggedIn(true);
+      setPage("dashboard");
+    }, 800);
+  };
+
+  const handleRegister = () => {
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const confirmPassword = document.getElementById("registerConfirmPassword").value;
+
+    if (!name) {
+      alert("Full name is required.");
+      return;
+    }
+
+    if (!email || !email.includes("@")) {
+      alert("Please enter a valid email.");
+      return;
+    }
+
+    if (password.length < 6) {
+      alert("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+
+    alert("Account created successfully.");
+    setShowRegister(false);
   };
 
   const handleLogout = () => {
@@ -35,22 +99,76 @@ function App() {
       <div className="login-page">
         <div className="login-box">
           <div className="login-logo">ISCDP</div>
-          <h1>Welcome Back</h1>
-          <p className="subtitle">
-            Integrated Secure Case & Document Platform
-          </p>
-          <form onSubmit={handleLogin}>
-            <label>Email / Username</label>
-            <input type="text" placeholder="Enter your email" required />
-            <label>Password</label>
-            <input type="password" placeholder="Enter your password" required />
-            <button type="submit" className="login-btn">
-              LOGIN
-            </button>
-          </form>
-          <p className="footer-text">
-            Secure Digital Investigation Platform
-          </p>
+
+          {showRegister ? (
+            <div className="auth-form">
+              <h1>Create Account</h1>
+              <p className="subtitle">Integrated Secure Case & Document Platform</p>
+              
+              <label>Full Name</label>
+              <input type="text" placeholder="Full Name" id="registerName" />
+
+              <label>Email</label>
+              <input type="email" placeholder="Email" id="registerEmail" />
+
+              <label>Password</label>
+              <input type="password" placeholder="Password" id="registerPassword" />
+
+              <label>Confirm Password</label>
+              <input type="password" placeholder="Confirm Password" id="registerConfirmPassword" />
+
+              <button type="button" className="login-btn" onClick={handleRegister}>
+                Create Account
+              </button>
+
+              <button
+                type="button"
+                className="register-link"
+                onClick={() => setShowRegister(false)}
+              >
+                Already have an account? Login
+              </button>
+            </div>
+          ) : (
+            <div>
+              <h1>Welcome Back</h1>
+              <p className="subtitle">Integrated Secure Case & Document Platform</p>
+
+              {loginError && <div className="error-message">{loginError}</div>}
+
+              <form onSubmit={handleLogin}>
+                <label>Email / Username</label>
+                <input
+                  type="text"
+                  placeholder="Email or Username"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                />
+
+                <label>Password</label>
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                />
+
+                <button type="submit" className="login-btn" disabled={loginLoading}>
+                  {loginLoading ? "Signing in..." : "LOGIN"}
+                </button>
+              </form>
+
+              <button
+                type="button"
+                className="register-link"
+                onClick={() => setShowRegister(true)}
+              >
+                Create an account
+              </button>
+            </div>
+          )}
+
+          <p className="footer-text">Secure Digital Investigation Platform</p>
         </div>
       </div>
     );
