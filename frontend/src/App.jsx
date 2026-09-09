@@ -1,8 +1,12 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import "./App.css";
 import Dashboard from "./Dashboard";
 import Cases from "./Cases";
 import CaseDetails from "./CaseDetails";
+import UploadDocument from "./pages/UploadDocument";
+import Search from "./pages/Search";
+import DocumentDetails from "./pages/DocumentDetails";
+import AuditLogs from "./pages/AuditLogs";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -73,13 +77,19 @@ function App() {
             className={page === "documents" ? "active-nav" : ""}
             onClick={() => setPage("documents")}
           >
-            Documents
+            Upload Document
           </button>
           <button
             className={page === "search" ? "active-nav" : ""}
             onClick={() => setPage("search")}
           >
             Search
+          </button>
+          <button
+            className={page === "doc-details" ? "active-nav" : ""}
+            onClick={() => setPage("doc-details")}
+          >
+            Doc Details
           </button>
           <button
             className={page === "audit" ? "active-nav" : ""}
@@ -102,24 +112,10 @@ function App() {
             onBack={() => setPage("cases")}
           />
         )}
-        {page === "documents" && (
-          <div className="placeholder-page">
-            <h1>Documents</h1>
-            <p>Document management module will be integrated here.</p>
-          </div>
-        )}
-        {page === "search" && (
-          <div className="placeholder-page">
-            <h1>Search</h1>
-            <p>Advanced case and document search will be available here.</p>
-          </div>
-        )}
-        {page === "audit" && (
-          <div className="placeholder-page">
-            <h1>Audit Logs</h1>
-            <p>Security and activity logs will be displayed here.</p>
-          </div>
-        )}
+        {page === "documents" && <UploadDocument />}
+        {page === "search" && <Search />}
+        {page === "doc-details" && <DocumentDetails />}
+        {page === "audit" && <AuditLogs />}
       </main>
     </div>
   );
