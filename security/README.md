@@ -41,3 +41,46 @@ Database
 Audit Log
 
 The security module will be integrated with the backend during later development.
+## Authentication
+
+JWT-based authentication is implemented in:
+
+security/auth/jwt_handler.py
+
+JWT contains:
+
+- User ID
+- Role
+- Issued-at time
+- Expiration time
+
+## Authorization
+
+Role-based access control is implemented using:
+
+- ADMIN
+- REVIEWER
+- USER
+
+Permissions include:
+
+- DOCUMENT_UPLOAD
+- DOCUMENT_SEARCH
+- AI_QUERY
+- HUMAN_REVIEW
+
+## Permission Matrix
+
+| Role | Upload | Search | AI Query | Human Review |
+|------|--------|--------|----------|--------------|
+| ADMIN | YES | YES | YES | YES |
+| REVIEWER | NO | YES | YES | YES |
+| USER | NO | YES | YES | NO |
+
+## Testing
+
+Authentication and authorization are tested using pytest.
+
+Command:
+
+python -m pytest security/tests
