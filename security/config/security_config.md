@@ -98,3 +98,34 @@ The following must not be committed:
 - private credentials
 - uploaded documents
 - temporary files
+## Integrity Verification Workflow
+
+When a document is uploaded:
+
+1. Validate the file.
+2. Calculate SHA-256 hash.
+3. Store the hash with document metadata.
+4. Process the document.
+5. During later verification, calculate the current hash again.
+6. Compare the current hash with the stored source hash.
+7. If hashes match, the document passes integrity verification.
+8. If hashes differ, flag the document for investigation.
+
+## Audit Workflow
+
+Important security-sensitive actions should generate audit records.
+
+Example:
+
+User
+↓
+Action
+↓
+Audit Logger
+↓
+User ID + Action + Document ID + Timestamp + Details
+↓
+Audit Storage
+
+The current prototype uses an in-memory logger.
+Persistent database storage will be added during backend integration.
