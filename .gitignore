@@ -1,0 +1,21 @@
+# Environment secrets
+.env
+.env.*
+
+# Uploaded documents
+uploads/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Test cache
+.pytest_cache/
+
+# Temporary files
+temp/
+tmp/
