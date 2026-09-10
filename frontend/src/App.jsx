@@ -7,22 +7,42 @@ import UploadDocument from "./pages/UploadDocument";
 import Search from "./pages/Search";
 import DocumentDetails from "./pages/DocumentDetails";
 import AuditLogs from "./pages/AuditLogs";
+import { loginUser, registerUser, logoutUser } from "./api";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [page, setPage] = useState("dashboard");
   const [selectedCase, setSelectedCase] = useState(null);
 
-  // Day 02 - Part 01 States
+  // Day 02 - Part 01 Login States
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
-  const [showRegister, setShowRegister] = useState(false);
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  // Day 02 - Part 01 Register States
+  const [showRegister, setShowRegister] = useState(false);
+  const [regName, setRegName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regConfirmPassword, setRegConfirmPassword] = useState("");
+  const [regError, setRegError] = useState("");
+  const [regSuccess, setRegSuccess] = useState("");
+
+  const resetFormState = () => {
     setLoginError("");
+    setRegError("");
+    setRegSuccess("");
+  };
+
+  const toggleAuthMode = (toRegister) => {
+    resetFormState();
+    setShowRegister(toRegister);
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    resetFormState();
 
     if (!loginEmail.trim()) {
       setLoginError("Email is required.");
@@ -44,49 +64,102 @@ function App() {
       return;
     }
 
-    setLoginLoading(true);
+    try {
+      setLoginLoading(true);
 
-    setTimeout(() => {
+      const data = await loginUser({
+        email: loginEmail,
+        password: loginPassword,
+      });
+
+      if (data.success) {
+        setLoggedIn(true);
+        setPage("dashboard");
+
+        if (data.user) {
+          localStorage.setItem("user", JSON.stringify(data.user));
+        }
+
+        if (data.token) {
+          localStorage.setItem("token", data.token);
+        }
+      } else {
+        setLoginError(data.message || "Login failed.");
+      }
+    } catch (error) {
+      setLoginError("Backend server is not available.");
+    } finally {
       setLoginLoading(false);
-      setLoggedIn(true);
-      setPage("dashboard");
-    }, 800);
+    }
   };
 
-  const handleRegister = () => {
-    const name = document.getElementById("registerName").value.trim();
-    const email = document.getElementById("registerEmail").value.trim();
-    const password = document.getElementById("registerPassword").value;
-    const confirmPassword = document.getElementById("registerConfirmPassword").value;
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    resetFormState();
 
-    if (!name) {
-      alert("Full name is required.");
+    if (!regName.trim()) {
+      setRegError("Full name is required.");
       return;
     }
 
-    if (!email || !email.includes("@")) {
-      alert("Please enter a valid email.");
+    if (!regEmail.trim() || !regEmail.includes("@")) {
+      setRegError("Please enter a valid email.");
       return;
     }
 
-    if (password.length < 6) {
-      alert("Password must be at least 6 characters.");
+    if (regPassword.length < 6) {
+      setRegError("Password must be at least 6 characters.");
       return;
     }
 
-    if (password !== confirmPassword) {
-      alert("Passwords do not match.");
+    if (regPassword !== regConfirmPassword) {
+      setRegError("Passwords do not match.");
       return;
     }
 
-    alert("Account created successfully.");
-    setShowRegister(false);
+    try {
+      const data = await registerUser({
+        name: regName,
+        email: regEmail,
+        password: regPassword,
+      });
+
+      if (data.success) {
+        setRegSuccess("Account created successfully! Please login.");
+
+        setTimeout(() => {
+          setRegName("");
+          setRegEmail("");
+          setRegPassword("");
+          setRegConfirmPassword("");
+          toggleAuthMode(false);
+        }, 1200);
+      } else {
+        setRegError(data.message || "Registration failed.");
+      }
+    } catch (error) {
+      setRegError("Backend server is not available.");
+    }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.log("Logout API unavailable");
+    }
+
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+
     setLoggedIn(false);
     setPage("dashboard");
     setSelectedCase(null);
+
+    setLoginEmail("");
+    setLoginPassword("");
+
+    resetFormState();
   };
 
   const openCase = (caseData) => {
@@ -105,26 +178,51 @@ function App() {
               <h1>Create Account</h1>
               <p className="subtitle">Integrated Secure Case & Document Platform</p>
               
-              <label>Full Name</label>
-              <input type="text" placeholder="Full Name" id="registerName" />
+              {regError && <div className="error-message">{regError}</div>}
+              {regSuccess && <div className="success-message">{regSuccess}</div>}
 
-              <label>Email</label>
-              <input type="email" placeholder="Email" id="registerEmail" />
+              <form onSubmit={handleRegister}>
+                <label>Full Name</label>
+                <input
+                  type="text"
+                  placeholder="Full Name"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                />
 
-              <label>Password</label>
-              <input type="password" placeholder="Password" id="registerPassword" />
+                <label>Email</label>
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                />
 
-              <label>Confirm Password</label>
-              <input type="password" placeholder="Confirm Password" id="registerConfirmPassword" />
+                <label>Password</label>
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                />
 
-              <button type="button" className="login-btn" onClick={handleRegister}>
-                Create Account
-              </button>
+                <label>Confirm Password</label>
+                <input
+                  type="password"
+                  placeholder="Confirm Password"
+                  value={regConfirmPassword}
+                  onChange={(e) => setRegConfirmPassword(e.target.value)}
+                />
+
+                <button type="submit" className="login-btn">
+                  Create Account
+                </button>
+              </form>
 
               <button
                 type="button"
                 className="register-link"
-                onClick={() => setShowRegister(false)}
+                onClick={() => toggleAuthMode(false)}
               >
                 Already have an account? Login
               </button>
@@ -161,7 +259,7 @@ function App() {
               <button
                 type="button"
                 className="register-link"
-                onClick={() => setShowRegister(true)}
+                onClick={() => toggleAuthMode(true)}
               >
                 Create an account
               </button>
